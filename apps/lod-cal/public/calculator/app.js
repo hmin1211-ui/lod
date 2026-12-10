@@ -51,7 +51,6 @@
     { key: "nar", label: "나르" },
   ];
   const meteorCastMana = 12960;
-  const crasherNagelringShotHp = 10300000;
   const resultFontScales = [100, 85, 70];
   const crasherDamageKeys = ["mad", "crasher", "fury", "downFourWay", "jobSkill"];
   const martialDamageKeys = ["dara", "guyang", "whirlwind", "punggak", "dangak", "jiyeol"];
@@ -99,28 +98,28 @@
   };
 
   const crasherMonsterRows = [
-    { section: "나겔링", name: "뱀", ac: -153, kind: "normal" },
-    { section: "나겔링", name: "벌", ac: -156, kind: "normal" },
-    { section: "나겔링", name: "멘티스", ac: -159, kind: "normal" },
-    { section: "나겔링", name: "늑대", ac: -162, kind: "normal" },
-    { section: "나겔링", name: "늑대인간", ac: -166, kind: "normal" },
-    { section: "나겔링", name: "고블린", ac: -181, kind: "normal" },
-    { section: "나겔링", name: "슈리커", ac: -186, kind: "normal" },
-    { section: "나겔링", name: "에인트", ac: -191, kind: "normal" },
+    { section: "나겔링", name: "스네이크", hp: 9754195, ac: -145, kind: "normal" },
+    { section: "나겔링", name: "말벌", hp: 11709876, ac: -146, kind: "normal" },
+    { section: "나겔링", name: "맨티스", hp: 11438068, ac: -151, kind: "normal" },
+    { section: "나겔링", name: "늑대", hp: 12441561, ac: -158, kind: "normal" },
+    { section: "나겔링", name: "늑대인간", hp: 32145270, ac: -168, kind: "normal" },
+    { section: "나겔링", name: "고블린", hp: 45940389, ac: -181, kind: "normal" },
+    { section: "나겔링", name: "슈리커", hp: 63116475, ac: -196, kind: "normal" },
+    { section: "나겔링", name: "에인트", hp: 91034663, ac: -210, kind: "normal" },
     { section: "보스", name: "발록", ac: -210, kind: "boss" },
     { section: "연습장", name: "허수아비", ac: 100, kind: "dummy" },
   ];
 
   const meteorMonsterRows = [
     { section: "백유", name: "백유고층", ac: -8, kind: "normal" },
-    { section: "나겔링", name: "뱀", ac: -153, kind: "normal" },
-    { section: "나겔링", name: "벌", ac: -156, kind: "normal" },
-    { section: "나겔링", name: "멘티스", ac: -159, kind: "normal" },
-    { section: "나겔링", name: "늑대", ac: -162, kind: "normal" },
-    { section: "나겔링", name: "늑대인간", ac: -166, kind: "normal" },
-    { section: "나겔링", name: "고블린", ac: -181, kind: "normal" },
-    { section: "나겔링", name: "슈리커", ac: -186, kind: "normal" },
-    { section: "나겔링", name: "에인트", ac: -191, kind: "normal" },
+    { section: "나겔링", name: "스네이크", hp: 9754195, ac: -145, kind: "normal" },
+    { section: "나겔링", name: "말벌", hp: 11709876, ac: -146, kind: "normal" },
+    { section: "나겔링", name: "맨티스", hp: 11438068, ac: -151, kind: "normal" },
+    { section: "나겔링", name: "늑대", hp: 12441561, ac: -158, kind: "normal" },
+    { section: "나겔링", name: "늑대인간", hp: 32145270, ac: -168, kind: "normal" },
+    { section: "나겔링", name: "고블린", hp: 45940389, ac: -181, kind: "normal" },
+    { section: "나겔링", name: "슈리커", hp: 63116475, ac: -196, kind: "normal" },
+    { section: "나겔링", name: "에인트", hp: 91034663, ac: -210, kind: "normal" },
     { section: "연습장", name: "허수아비", ac: 100, kind: "dummy" },
   ];
 
@@ -2191,7 +2190,7 @@
   }
 
   function formatCrasherDamage(row, value) {
-    const defaultNagelringShot = row.section === "나겔링" && value >= crasherNagelringShotHp;
+    const defaultNagelringShot = row.section === "나겔링" && Number(row.hp) > 0 && value >= row.hp;
     const customShot = row.custom && row.hp && value >= row.hp;
     return `${defaultNagelringShot || customShot ? '<span class="shot-mark">[샷]</span> ' : ""}${formatNumber(value)}`;
   }
