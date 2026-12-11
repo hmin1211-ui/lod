@@ -2814,7 +2814,7 @@
             <td data-label="퓨리" class="damage-strong">${formatIncludedCrasherDamage(row, row.fury, damageIncludes.fury)}</td>
             <td data-label="내려/사방" class="damage-strong">${formatIncludedCrasherDamage(row, row.downFourWayDamage, damageIncludes.downFourWay)}</td>
             ${jobSkillCell}
-            <td data-label="합계" class="damage-total">${formatNumber(row.totalDamage)}</td>
+            <td data-label="합계" class="damage-total">${formatCrasherTotalDamage(row, row.totalDamage)}</td>
             <td data-label="비고">${note}</td>
           </tr>`;
         },
@@ -2876,7 +2876,7 @@
             <td data-label="핫타임" class="factor-hot">${formatHotTimeWeight(row.hotTimeWeight)}</td>
             <td data-label="퍼센트">${formatNumber(row.percent, 6)}</td>
             ${damageCells}
-            <td data-label="합계" class="damage-total">${formatNumber(row.totalDamage)}</td>
+            <td data-label="합계" class="damage-total">${formatCrasherTotalDamage(row, row.totalDamage)}</td>
             <td data-label="비고">${note}</td>
           </tr>`;
         },
@@ -2967,7 +2967,7 @@
             <td data-label="핫타임" class="factor-hot">${formatHotTimeWeight(row.hotTimeWeight)}</td>
             <td data-label="퍼센트">${formatNumber(row.percent, 6)}</td>
             ${damageCells}
-            <td data-label="합계" class="damage-total">${formatNumber(row.totalDamage)}</td>
+            <td data-label="합계" class="damage-total">${formatCrasherTotalDamage(row, row.totalDamage)}</td>
             <td data-label="비고">${note}</td>
           </tr>`;
         },
@@ -3019,6 +3019,12 @@
     const defaultNagelringShot = row.section === "나겔링" && Number(row.hp) > 0 && value >= row.hp;
     const customShot = row.custom && row.hp && value >= row.hp;
     return `${defaultNagelringShot || customShot ? '<span class="shot-mark">[샷]</span> ' : ""}${formatNumber(value)}`;
+  }
+
+  function formatCrasherTotalDamage(row, value) {
+    const nagelringTotalShot = row.section === "나겔링" && Number(row.hp) > 0 && value >= row.hp;
+    const customShot = row.custom && row.hp && value >= row.hp;
+    return `${nagelringTotalShot || customShot ? '<span class="shot-mark">[샷]</span> ' : ""}${formatNumber(value)}`;
   }
 
   function formatIncludedCrasherDamage(row, value, included) {
