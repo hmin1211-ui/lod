@@ -60,6 +60,8 @@
   const meteorCastMana = 12960;
   const resultFontScales = [100, 85, 70];
   const crasherDamageKeys = ["mad", "crasher", "fury", "downFourWay", "jobSkill"];
+  const crasherHealthPercentOptions = [25, 75, 90, 100];
+  const assassinHealthRateOptions = [0.375, 1];
   const martialDamageKeys = ["dara", "guyang", "whirlwind", "punggak", "dangak", "jiyeol"];
   const thiefDamageKeys = ["assassin", "mad", "crasher", "stab1", "stab2", "ambush", "snipe", "backstep"];
   const martialKickOptions = [4, 10, "업글"];
@@ -537,6 +539,8 @@
       reverse: defaultReverseState(skill),
       downFourWay: defaultDownFourWayState(),
       dashStacks: 1,
+      crasherHealthPercent: 100,
+      assassinHealthRate: 0.375,
       resultFontScale: 100,
       ...(skill === "crasher" ? { damageIncludes: defaultCrasherDamageIncludes() } : {}),
       ...(skill === "martial" ? { damageIncludes: defaultMartialDamageIncludes(), daraManaMode: defaults.martial.daraManaMode } : {}),
@@ -877,6 +881,8 @@
       state[skill].thiefPractice = { ...(state[skill].thiefPractice || {}), ...(saved[skill].thiefPractice || {}) };
       state[skill].assassinByJob = { ...(state[skill].assassinByJob || {}), ...(saved[skill].assassinByJob || {}) };
       state[skill].dashStacks = saved[skill].dashStacks;
+      state[skill].crasherHealthPercent = saved[skill].crasherHealthPercent;
+      state[skill].assassinHealthRate = saved[skill].assassinHealthRate;
       state[skill].resultFontScale = saved[skill].resultFontScale;
       if (skill === "crasher") {
         state[skill].damageIncludes = normalizeCrasherDamageIncludes(saved[skill].damageIncludes);
@@ -1043,6 +1049,12 @@
       skillState.thiefPractice = defaultThiefPracticeState(skillState.specs);
     }
     skillState.dashStacks = clampInt(skillState.dashStacks, 1, 6, 1);
+    skillState.crasherHealthPercent = crasherHealthPercentOptions.includes(Number(skillState.crasherHealthPercent))
+      ? Number(skillState.crasherHealthPercent)
+      : 100;
+    skillState.assassinHealthRate = assassinHealthRateOptions.includes(Number(skillState.assassinHealthRate))
+      ? Number(skillState.assassinHealthRate)
+      : 0.375;
     skillState.resultFontScale = resultFontScales.includes(Number(skillState.resultFontScale))
       ? Number(skillState.resultFontScale)
       : 100;
@@ -1545,6 +1557,12 @@
     const downFourWayFlatBonus = normalizeElementName(s.elementAttack) === "생암" ? c.flatPhysical : 0;
     c.downFourWayLevel = applyManual(inputState, "downFourWayLevel", downFourWayRatio(inputState.downFourWay, downFourWayFlatBonus));
     c.dashStacks = clampInt(inputState.dashStacks, 1, 6, 1);
+    c.crasherHealthPercent = crasherHealthPercentOptions.includes(Number(inputState.crasherHealthPercent))
+      ? Number(inputState.crasherHealthPercent)
+      : 100;
+    c.assassinHealthRate = assassinHealthRateOptions.includes(Number(inputState.assassinHealthRate))
+      ? Number(inputState.assassinHealthRate)
+      : 0.375;
     c.curse = applyManual(inputState, "curse", curseValueCrasher[s.curse] ?? 0);
     c.arc = applyManual(inputState, "arc", (Number(s.arc) || 0) * 13);
     c.abre = applyManual(inputState, "abre", (Number(s.abre) || 0) * 18);
@@ -1582,9 +1600,10 @@
       const useHot = monster.kind !== "boss";
       const flatBonus = appliesFlatBonus ? flat : 0;
       const hotTimeWeight = useHot ? 1 + c.hotTime : 1;
-      const bossRate = monster.kind === "boss" ? bossCrasherRate(s.jobType) : 1;
+      const crasherHealthRate = monster.kind === "boss" ? bossCrasherRate(s.jobType) : c.crasherHealthPercent / 100;
+      const assassinHealthBaseRate = monster.kind === "boss" ? 0.1 : 1;
       const mad = base * c.madType * percent * hotTimeWeight + flatBonus + c.spiritDamage;
-      const crasher = base * c.jobType * percent * hotTimeWeight * bossRate + flatBonus + c.spiritDamage;
+      const crasher = (base * c.jobType * percent * hotTimeWeight + flatBonus + c.spiritDamage) * crasherHealthRate;
       const skillBase =
         acWeight *
         damageIncrease *
@@ -1598,7 +1617,7 @@
       const jobSkillDamage = usesJobSkill
         ? isPureJob
           ? skillBase * c.dashLevel * c.dashStacks + flatBonus + c.spiritDamage
-          : base * 0.1 * 0.375 * percentWithoutFocus * hotTimeWeight + flatBonus + c.spiritDamage
+          : base * assassinHealthBaseRate * c.assassinHealthRate * percentWithoutFocus * hotTimeWeight + flatBonus + c.spiritDamage
         : 0;
       const totalDamage =
         (damageIncludes.mad ? mad : 0) +
@@ -1802,7 +1821,8 @@
       }, {});
       if (!isPure) {
         damages.assassin = base * c.assassinLevel * percentWithoutFocus * hotTimeWeight + flatBonus + c.spiritDamage;
-        damages.mad = base * 0.1 * 0.5 * percentWithoutFocus * hotTimeWeight + flatBonus + c.spiritDamage;
+        const madHealthBaseRate = monster.kind === "boss" ? 0.1 : 1;
+        damages.mad = base * madHealthBaseRate * 0.5 * percentWithoutFocus * hotTimeWeight + flatBonus + c.spiritDamage;
         damages.crasher = base * 2 * percent * hotTimeWeight + flatBonus + c.spiritDamage;
       } else {
         damages.assassin = base * c.assassinLevel * percentWithoutFocus * hotTimeWeight + flatBonus + c.spiritDamage;
@@ -2775,7 +2795,7 @@
       const damageIncludes = result.damageIncludes || normalizeCrasherDamageIncludes(state.crasher.damageIncludes);
       const jobSkillHeader = isPure
         ? renderDashStackHeader({ includeToggle: true, damageIncludes })
-        : renderCrasherDamageHeader("jobSkill", jobSkillLabel, damageIncludes);
+        : renderAssassinHealthHeader(damageIncludes);
       const headers = [
         "몬스터",
         "기존 AC",
@@ -2786,7 +2806,7 @@
         "핫타임",
         "퍼센트",
         renderCrasherDamageHeader("mad", "매드", damageIncludes),
-        renderCrasherDamageHeader("crasher", crasherLabel, damageIncludes),
+        renderCrasherHealthHeader(crasherLabel, damageIncludes),
         renderCrasherDamageHeader("fury", "퓨리", damageIncludes),
         renderCrasherDamageHeader("downFourWay", "내려/사방", damageIncludes),
       ];
@@ -3086,6 +3106,40 @@
     return `<span class="dash-stack-head">${stackControl}</span>`;
   }
 
+  function renderCrasherHealthHeader(label, damageIncludes) {
+    const current = crasherHealthPercentOptions.includes(Number(state.crasher.crasherHealthPercent))
+      ? Number(state.crasher.crasherHealthPercent)
+      : 100;
+    const options = crasherHealthPercentOptions
+      .map((value) => `<option value="${value}" ${value === current ? "selected" : ""}>${value}%</option>`)
+      .join("");
+    return `<span class="dash-stack-head dash-stack-head-checked">
+      <input class="crasher-damage-check" type="checkbox" data-crasher-damage-include="crasher" ${damageIncludes?.crasher !== false ? "checked" : ""} aria-label="${label} 합계 포함">
+      <span class="dash-stack-control">
+        <span>${label}</span>
+        <span class="dash-stack-select-wrap"><select class="dash-stack-select" data-crasher-health-percent aria-label="${label} 체력 기준">${options}</select></span>
+      </span>
+    </span>`;
+  }
+
+  function renderAssassinHealthHeader(damageIncludes) {
+    const current = assassinHealthRateOptions.includes(Number(state.crasher.assassinHealthRate))
+      ? Number(state.crasher.assassinHealthRate)
+      : 0.375;
+    const options = [
+      [0.375, "암살 37.5%"],
+      [1, "암살 크리 100%"],
+    ]
+      .map(([value, label]) => `<option value="${value}" ${value === current ? "selected" : ""}>${label}</option>`)
+      .join("");
+    return `<span class="dash-stack-head dash-stack-head-checked">
+      <input class="crasher-damage-check" type="checkbox" data-crasher-damage-include="jobSkill" ${damageIncludes?.jobSkill !== false ? "checked" : ""} aria-label="암살 합계 포함">
+      <span class="dash-stack-control">
+        <span>암살</span>
+        <span class="dash-stack-select-wrap"><select class="dash-stack-select" data-assassin-health-rate aria-label="암살 체력 계수">${options}</select></span>
+      </span>
+    </span>`;
+  }
   function escapeAttribute(value) {
     return String(value).replace(/[&<>"']/g, (char) => ({
       "&": "&amp;",
@@ -3768,6 +3822,24 @@
         state.martial.daraManaMode = martialDaraManaModes.includes(daraManaMode.value)
           ? daraManaMode.value
           : defaults.martial.daraManaMode;
+        saveState();
+        render();
+        return;
+      }
+      const crasherHealthPercent = event.target.closest("[data-crasher-health-percent]");
+      if (crasherHealthPercent) {
+        if (state.skill !== "crasher") return;
+        const value = Number(crasherHealthPercent.value);
+        state.crasher.crasherHealthPercent = crasherHealthPercentOptions.includes(value) ? value : 100;
+        saveState();
+        render();
+        return;
+      }
+      const assassinHealthRate = event.target.closest("[data-assassin-health-rate]");
+      if (assassinHealthRate) {
+        if (state.skill !== "crasher") return;
+        const value = Number(assassinHealthRate.value);
+        state.crasher.assassinHealthRate = assassinHealthRateOptions.includes(value) ? value : 0.375;
         saveState();
         render();
         return;
