@@ -1489,6 +1489,22 @@
       : `<span class="damage-warn">${formatNumber(hp - damage)} 남음</span>`;
   }
 
+  function totalDamageNote(row) {
+    if (row.custom && row.hp) return shotNote(row.totalDamage, row.hp);
+    if (row.section === "나겔링" && Number(row.hp) > 0) {
+      const remaining = Math.trunc(row.hp - row.totalDamage);
+      return remaining > 0
+        ? `<span class="damage-warn">${formatNumber(remaining)} 남음</span>`
+        : `<span class="damage-note">나겔링 샷</span>`;
+    }
+    if (row.kind === "boss") {
+      return row.balrogShot > 0
+        ? `<span class="damage-warn">${formatNumber(row.balrogShot)} 남음</span>`
+        : `<span class="damage-note">발록 샷</span>`;
+    }
+    return "";
+  }
+
   function calculateCrasher(inputState = state.crasher) {
     const s = inputState.specs;
     const isPureJob = s.jobType === "순수";
@@ -2786,14 +2802,7 @@
           : ["", "", "", "", "", "", "", "", "damage", "damage", "damage", "damage", "damage", "damage", ""],
         headers,
         rowRenderer: (row) => {
-          const note =
-            row.custom && row.hp
-              ? shotNote(row.totalDamage, row.hp)
-              : row.kind === "boss"
-              ? row.balrogShot > 0
-                ? `<span class="damage-warn">${formatNumber(row.balrogShot)} 남음</span>`
-                : `<span class="damage-note">발록 샷</span>`
-              : "";
+          const note = totalDamageNote(row);
           const deleteButton = row.custom ? `<button class="delete-monster" type="button" data-monster-id="${row.id}">삭제</button>` : "";
           const mobileDashControl = isPure ? `<span class="mobile-dash-stack-label">${renderDashStackHeader()}</span>` : "";
           const jobSkillCellClass = isPure ? "damage-strong dash-stack-cell" : "damage-strong";
@@ -2847,14 +2856,7 @@
         colKinds: ["", "", "", "", "", "", "", "", "damage", "damage", "damage", "damage", "damage", "damage", "damage", ""],
         headers,
         rowRenderer: (row) => {
-          const note =
-            row.custom && row.hp
-              ? shotNote(row.totalDamage, row.hp)
-              : row.kind === "boss"
-              ? row.balrogShot > 0
-                ? `<span class="damage-warn">${formatNumber(row.balrogShot)} 남음</span>`
-                : `<span class="damage-note">발록 샷</span>`
-              : "";
+          const note = totalDamageNote(row);
           const deleteButton = row.custom ? `<button class="delete-monster" type="button" data-monster-id="${row.id}">삭제</button>` : "";
           const damageCells = martialTechniqueDefs
             .map(
@@ -2924,14 +2926,7 @@
         colKinds: [...Array(8).fill(""), ...Array(damageColumnCount).fill("damage"), "", ""],
         headers,
         rowRenderer: (row) => {
-          const note =
-            row.custom && row.hp
-              ? shotNote(row.totalDamage, row.hp)
-              : row.kind === "boss"
-              ? row.balrogShot > 0
-                ? `<span class="damage-warn">${formatNumber(row.balrogShot)} 남음</span>`
-                : `<span class="damage-note">발록 샷</span>`
-              : "";
+          const note = totalDamageNote(row);
           const deleteButton = row.custom ? `<button class="delete-monster" type="button" data-monster-id="${row.id}">삭제</button>` : "";
           const damageCells = [
             ...orderedTechniqueHeaders.slice(0, 1).map(
